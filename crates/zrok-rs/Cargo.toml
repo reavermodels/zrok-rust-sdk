@@ -6,7 +6,7 @@ rust-version = "1.85"
 description = "Async Rust SDK for the zrok controller REST API (account, admin, agent, environment, metadata, share)."
 license = "Apache-2.0"
 repository = "https://github.com/aldan9610/zrok-rs"
-readme = "README.md"
+readme = "../../README.md"
 keywords = ["zrok", "ziti", "tunnel", "networking", "api"]
 categories = ["api-bindings", "network-programming"]
 

@@ -361,6 +361,7 @@ fn install_crypto_provider() {
 mod tests {
     use super::*;
     use httpmock::prelude::*;
+    use serde::Deserialize;
 
     fn test_client(server: &MockServer) -> ZrokClient {
         ZrokClient::new(server.base_url())
