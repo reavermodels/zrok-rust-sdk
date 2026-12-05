@@ -361,13 +361,6 @@ fn install_crypto_provider() {
 mod tests {
     use super::*;
     use httpmock::prelude::*;
-    use serde::Deserialize;
-
-    #[derive(Debug, Deserialize)]
-    #[serde(rename_all = "camelCase")]
-    struct ProbeResponse {
-        account_token: String,
-    }
 
     fn test_client(server: &MockServer) -> ZrokClient {
         ZrokClient::new(server.base_url())
@@ -565,7 +558,7 @@ mod tests {
         });
         let client = test_client(&server);
         assert!(matches!(
-            client.get::<ProbeResponse>("probe").await,
+            client.get::<serde_json::Value>("probe").await,
             Err(Error::EmptyResponse)
         ));
     }
