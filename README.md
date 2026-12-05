@@ -1,10 +1,10 @@
 # zrok-rs
 
-Async [Rust](https://www.rust-lang.org) SDK for the [zrok](https://zrok.io) controller REST API, plus the `zrok-rs` command line client.
+Async [Rust](https://www.rust-lang.org) SDK for the [zrok](https://zrok.io) controller REST API.
 
-[![CI](https://github.com/aldan9610/zrok-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/aldan9610/zrok-rs/actions/workflows/ci.yml)
-[![Release](https://github.com/aldan9610/zrok-rs/actions/workflows/release.yml/badge.svg)](https://github.com/aldan9610/zrok-rs/actions/workflows/release.yml)
-[![Latest release](https://img.shields.io/github/v/release/aldan9610/zrok-rs)](https://github.com/aldan9610/zrok-rs/releases/latest)
+[![CI](https://github.com/aldan9610/zrok-rust-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/aldan9610/zrok-rust-sdk/actions/workflows/ci.yml)
+[![Release](https://github.com/aldan9610/zrok-rust-sdk/actions/workflows/release.yml/badge.svg)](https://github.com/aldan9610/zrok-rust-sdk/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/aldan9610/zrok-rust-sdk)](https://github.com/aldan9610/zrok-rust-sdk/releases/latest)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 [zrok](https://zrok.io) is an open-source, zero-trust sharing platform built on [OpenZiti](https://openziti.io). This crate implements the **zrok controller `api/v2` control plane** — the same API the official Python, Node.js and Go SDKs target — so your Rust applications, services and tooling can manage zrok accounts, environments, shares, accesses, frontends and more, natively and asynchronously.
@@ -27,10 +27,10 @@ The controller of the hosted zrok.io service also serves the legacy `api/v1` (us
 The library is not yet on crates.io; install it from the repository:
 
 ```bash
-cargo add --git https://github.com/aldan9610/zrok-rs zrok-rs
+cargo add --git https://github.com/aldan9610/zrok-rust-sdk zrok-rs
 ```
 
-or grab a prebuilt `zrok-rs` CLI binary from the [releases page](https://github.com/aldan9610/zrok-rs/releases/latest) (Linux amd64/arm64, macOS amd64/arm64, Windows amd64).
+Looking for a command line client? [`zrok3`](https://github.com/aldan9610/zrok3) is a standalone CLI built on this SDK.
 
 ## Quick start
 
@@ -105,46 +105,13 @@ Controller errors keep the HTTP status (`error.status()`), the reported `code` (
 
 ## Command line client
 
-The workspace also builds `zrok-rs`, a small CLI that exercises the whole SDK and is handy on its own (JSON output, script-friendly):
-
-```console
-$ zrok-rs configuration
-{
-  "version": "v2.0.11 [d8e5316d]",
-  "invitesOpen": true,
-  "inviteTokenContact": "invite@zrok.io",
-  ...
-}
-
-$ export ZROK2_API_TOKEN=<token>
-
-$ zrok-rs env enable --description ci-runner
-{ "identity": "zid-...", "cfg": "{...}" }
-
-$ zrok-rs share create --env-zid zid-... \
-    --share-mode public --backend-mode proxy --target http://localhost:8080
-{
-  "frontendProxyEndpoints": ["https://share.example.com"],
-  "shareToken": "shr-..."
-}
-
-$ zrok-rs share list --env-zid zid-...
-$ zrok-rs share get shr-...
-$ zrok-rs metrics share shr-... --duration 24h
-$ zrok-rs agent status zid-...
-$ zrok-rs share delete --env-zid zid-... shr-...
-$ zrok-rs env disable zid-...
-```
-
-Install it from the repository (requires Rust 1.85+):
-
-```bash
-cargo install --git https://github.com/aldan9610/zrok-rs zrok-cli
-```
+[`zrok3`](https://github.com/aldan9610/zrok3) is a command line client built on this SDK, with JSON
+output covering all API groups. It is developed in its own repository — see there for installation
+and usage.
 
 ## Examples
 
-Runnable examples live in [`crates/zrok-rs/examples`](crates/zrok-rs/examples):
+Runnable examples live in [`examples`](examples):
 
 | Example | What it shows |
 | --- | --- |
