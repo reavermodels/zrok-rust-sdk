@@ -165,6 +165,220 @@ pub struct AuthUser {
     pub password: String,
 }
 
+/// One activity sample of a sparkline (`sparkDataSample`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct SparkDataSample {
+    /// Bytes received in the sample period.
+    pub rx: f64,
+    /// Bytes transmitted in the sample period.
+    pub tx: f64,
+}
+
+/// Activity sparkline data (`sparkData`).
+pub type SparkData = Vec<SparkDataSample>;
+
+/// An environment enabled for an account (`environment`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Environment {
+    /// Description given when the environment was enabled.
+    pub description: String,
+    /// Host name reported when the environment was enabled.
+    pub host: String,
+    /// Address the environment connects from.
+    pub address: String,
+    /// Ziti identity of the environment (the `envZId` used by other calls).
+    #[serde(rename = "zId")]
+    pub z_id: String,
+    /// Whether a remote agent is enrolled for the environment.
+    pub remote_agent: bool,
+    /// Recent activity of the environment.
+    pub activity: SparkData,
+    /// Whether the environment is currently limited by a limit class.
+    pub limited: bool,
+    /// Creation time, in milliseconds since the Unix epoch.
+    pub created_at: i64,
+    /// Last update time, in milliseconds since the Unix epoch.
+    pub updated_at: i64,
+}
+
+/// A private frontend bound to a share (`frontend`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Frontend {
+    /// Numeric identifier of the frontend.
+    pub id: i64,
+    /// Token of the frontend.
+    pub frontend_token: String,
+    /// Token of the accessed share.
+    pub share_token: String,
+    /// Backend mode of the accessed share.
+    pub backend_mode: String,
+    /// Local address the share is bound to.
+    pub bind_address: String,
+    /// Description of the access.
+    pub description: String,
+    /// Ziti identity of the environment owning the frontend.
+    #[serde(rename = "zId")]
+    pub z_id: String,
+    /// Creation time, in milliseconds since the Unix epoch.
+    pub created_at: i64,
+    /// Last update time, in milliseconds since the Unix epoch.
+    pub updated_at: i64,
+}
+
+/// A share with full details (`share`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Share {
+    /// Token of the share.
+    pub share_token: String,
+    /// Ziti identity of the share.
+    #[serde(rename = "zId")]
+    pub z_id: String,
+    /// Ziti identity of the environment owning the share.
+    #[serde(rename = "envZId")]
+    pub env_zid: String,
+    /// Share mode (`public` or `private`).
+    pub share_mode: String,
+    /// Backend mode of the share.
+    pub backend_mode: String,
+    /// Endpoints the share is reachable at.
+    pub frontend_endpoints: Vec<String>,
+    /// Backend target of the share.
+    pub target: String,
+    /// Recent activity of the share.
+    pub activity: SparkData,
+    /// Whether the share is currently limited by a limit class.
+    pub limited: bool,
+    /// Creation time, in milliseconds since the Unix epoch.
+    pub created_at: i64,
+    /// Last update time, in milliseconds since the Unix epoch.
+    pub updated_at: i64,
+}
+
+/// An environment together with its frontends and shares
+/// (`environmentAndResources`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct EnvironmentAndResources {
+    /// The environment.
+    pub environment: Environment,
+    /// Private frontends of the environment.
+    pub frontends: Vec<Frontend>,
+    /// Shares of the environment.
+    pub shares: Vec<Share>,
+}
+
+/// Summary of an environment from a listing (`environmentSummary`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct EnvironmentSummary {
+    /// Ziti identity of the environment.
+    #[serde(rename = "envZId")]
+    pub env_zid: String,
+    /// Description of the environment.
+    pub description: String,
+    /// Host name reported when the environment was enabled.
+    pub host: String,
+    /// Address the environment connects from.
+    pub address: String,
+    /// Whether a remote agent is enrolled for the environment.
+    pub remote_agent: bool,
+    /// Number of active shares in the environment.
+    pub share_count: i64,
+    /// Number of active accesses in the environment.
+    pub access_count: i64,
+    /// Whether the environment is currently limited by a limit class.
+    pub limited: bool,
+    /// Creation time, in milliseconds since the Unix epoch.
+    pub created_at: i64,
+    /// Last update time, in milliseconds since the Unix epoch.
+    pub updated_at: i64,
+}
+
+/// Summary of a share from a listing (`shareSummary`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ShareSummary {
+    /// Token of the share.
+    pub share_token: String,
+    /// Ziti identity of the share.
+    #[serde(rename = "zId")]
+    pub z_id: String,
+    /// Ziti identity of the environment owning the share.
+    #[serde(rename = "envZId")]
+    pub env_zid: String,
+    /// Share mode (`public` or `private`).
+    pub share_mode: String,
+    /// Backend mode of the share.
+    pub backend_mode: String,
+    /// Endpoints the share is reachable at.
+    pub frontend_endpoints: Vec<String>,
+    /// Backend target of the share.
+    pub target: String,
+    /// Whether the share is currently limited by a limit class.
+    pub limited: bool,
+    /// Creation time, in milliseconds since the Unix epoch.
+    pub created_at: i64,
+    /// Last update time, in milliseconds since the Unix epoch.
+    pub updated_at: i64,
+}
+
+/// Summary of a private access from a listing (`accessSummary`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct AccessSummary {
+    /// Numeric identifier of the access.
+    pub id: i64,
+    /// Token of the private frontend.
+    pub frontend_token: String,
+    /// Ziti identity of the environment owning the access.
+    #[serde(rename = "envZId")]
+    pub env_zid: String,
+    /// Token of the accessed share.
+    pub share_token: String,
+    /// Backend mode of the accessed share.
+    pub backend_mode: String,
+    /// Local address the share is bound to.
+    pub bind_address: String,
+    /// Description of the access.
+    pub description: String,
+    /// Whether the access is currently limited by a limit class.
+    pub limited: bool,
+    /// Creation time, in milliseconds since the Unix epoch.
+    pub created_at: i64,
+    /// Last update time, in milliseconds since the Unix epoch.
+    pub updated_at: i64,
+}
+
+/// Metrics of an account, environment or share (`metrics`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Metrics {
+    /// Scope the metrics were collected for (`account`, `environment`, `share`).
+    pub scope: String,
+    /// Identifier of the scoped resource.
+    pub id: String,
+    /// Duration of the metrics period, in seconds.
+    pub period: f64,
+    /// Samples of the metrics period.
+    pub samples: Vec<MetricsSample>,
+}
+
+/// One metrics sample (`metricsSample`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct MetricsSample {
+    /// Bytes received in the sample period.
+    pub rx: f64,
+    /// Bytes transmitted in the sample period.
+    pub tx: f64,
+    /// Timestamp of the sample, in seconds since the Unix epoch.
+    pub timestamp: f64,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
