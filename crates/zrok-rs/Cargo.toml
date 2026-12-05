@@ -11,7 +11,7 @@ keywords = ["zrok", "ziti", "tunnel", "networking", "api"]
 categories = ["api-bindings", "network-programming"]
 
 [dependencies]
-reqwest = { version = "0.13", default-features = false, features = ["json", "http2", "rustls-no-provider", "webpki-roots"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "http2", "query", "rustls-no-provider", "webpki-roots"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
