@@ -24,7 +24,7 @@ pub struct InviteRequest {
     /// Email address to invite.
     pub email: String,
     /// Invite token, required by services configured with
-    /// [`Configuration::requires_invite_token`].
+    /// [`requires_invite_token`](crate::api::metadata::Configuration::requires_invite_token).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub invite_token: Option<String>,
 }
