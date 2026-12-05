@@ -11,6 +11,9 @@ publish = false
 [[bin]]
 name = "zrok-rs"
 path = "src/main.rs"
+# `cargo doc --workspace` would otherwise collide with the zrok-rs library
+# documentation: both produce target/doc/zrok_rs/index.html.
+doc = false
 
 [dependencies]
 zrok-rs = { path = "../zrok-rs", version = "0.1.0" }
