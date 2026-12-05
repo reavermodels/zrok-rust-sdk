@@ -31,9 +31,11 @@
 pub mod api;
 pub mod client;
 pub mod error;
+mod model;
 
 pub use client::ZrokClient;
 pub use error::{Error, Result};
+pub use model::*;
 
 pub use api::account::*;
 pub use api::admin::*;
