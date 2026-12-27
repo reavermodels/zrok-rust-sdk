@@ -2,9 +2,9 @@
 
 Async [Rust](https://www.rust-lang.org) SDK for the [zrok](https://zrok.io) controller REST API.
 
-[![CI](https://github.com/aldan9610/zrok-rust-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/aldan9610/zrok-rust-sdk/actions/workflows/ci.yml)
-[![Release](https://github.com/aldan9610/zrok-rust-sdk/actions/workflows/release.yml/badge.svg)](https://github.com/aldan9610/zrok-rust-sdk/actions/workflows/release.yml)
-[![Latest release](https://img.shields.io/github/v/release/aldan9610/zrok-rust-sdk)](https://github.com/aldan9610/zrok-rust-sdk/releases/latest)
+[![CI](https://github.com/reavermodels/zrok-rust-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/reavermodels/zrok-rust-sdk/actions/workflows/ci.yml)
+[![Release](https://github.com/reavermodels/zrok-rust-sdk/actions/workflows/release.yml/badge.svg)](https://github.com/reavermodels/zrok-rust-sdk/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/reavermodels/zrok-rust-sdk)](https://github.com/reavermodels/zrok-rust-sdk/releases/latest)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 [zrok](https://zrok.io) is an open-source, zero-trust sharing platform built on [OpenZiti](https://openziti.io). This crate implements the **zrok controller `api/v2` control plane** — the same API the official Python, Node.js and Go SDKs target — so your Rust applications, services and tooling can manage zrok accounts, environments, shares, accesses, frontends and more, natively and asynchronously.
@@ -27,10 +27,10 @@ The controller of the hosted zrok.io service also serves the legacy `api/v1` (us
 The library is not yet on crates.io; install it from the repository:
 
 ```bash
-cargo add --git https://github.com/aldan9610/zrok-rust-sdk zrok-rs
+cargo add --git https://github.com/reavermodels/zrok-rust-sdk zrok-rs
 ```
 
-Looking for a command line client? [`zrok3`](https://github.com/aldan9610/zrok3) is a standalone CLI built on this SDK.
+Looking for a command line client? [`zrok3`](https://github.com/reavermodels/zrok3) is a standalone CLI built on this SDK.
 
 ## Quick start
 
@@ -103,9 +103,20 @@ match zrok.share().share(&request).await {
 
 Controller errors keep the HTTP status (`error.status()`), the reported `code` (e.g. `401`) and the message, e.g. `{"code":401,"message":"unauthenticated for invalid credentials"}` surfaces as `Error::Api`.
 
+## Share defaults (matching the official tooling)
+
+`ShareRequest::new` always sends two fields the controller cares about, mirroring the official zrok SDKs and the `zrok2` CLI:
+
+| Field | Default | How to change it |
+| --- | --- | --- |
+| `authScheme` | `"none"` | `.with_basic_auth(users)` sets `basic` + users, `.with_oauth(provider, domains, interval)` sets `oauth` + provider |
+| `permissionMode` | `"closed"` | `.with_open_permission()` opens the share; `.with_access_grants(accounts)` keeps it closed and lists the allowed accounts |
+
+The controller rejects a `POST /share` without a known auth scheme (`error parsing auth scheme`), so the scheme is never omitted; and the official CLI creates shares closed by default, opting in with `--open`, so this crate does the same.
+
 ## Command line client
 
-[`zrok3`](https://github.com/aldan9610/zrok3) is a command line client built on this SDK, with JSON
+[`zrok3`](https://github.com/reavermodels/zrok3) is a command line client built on this SDK, with JSON
 output covering all API groups. It is developed in its own repository — see there for installation
 and usage.
 

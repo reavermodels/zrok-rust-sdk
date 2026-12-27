@@ -127,6 +127,17 @@ impl std::str::FromStr for PermissionMode {
     }
 }
 
+/// Authentication schemes a share can use (`authScheme`), mirroring the
+/// official zrok SDKs. The controller requires a known scheme on every
+/// `POST /share` (an empty value is rejected with `error parsing auth
+/// scheme`), so [`ShareRequest::new`](crate::ShareRequest::new) always sends
+/// [`AUTH_SCHEME_NONE`].
+pub const AUTH_SCHEME_NONE: &str = "none";
+/// HTTP basic authentication (`authScheme: "basic"`).
+pub const AUTH_SCHEME_BASIC: &str = "basic";
+/// OAuth authentication (`authScheme: "oauth"`).
+pub const AUTH_SCHEME_OAUTH: &str = "oauth";
+
 /// A named share (`name`): a memorable address bound to a share token.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]

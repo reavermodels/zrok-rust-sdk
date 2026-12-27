@@ -55,7 +55,7 @@ jobs:
             The `zrok-rs` SDK crate package.
 
             Prebuilt `zrok3` CLI binaries live in the
-            [zrok3 repository](https://github.com/aldan9610/zrok3/releases/latest).
+            [zrok3 repository](https://github.com/reavermodels/zrok3/releases/latest).
 
-            See the [changelog](https://github.com/aldan9610/zrok-rust-sdk/blob/main/CHANGELOG.md)
-            and the [README](https://github.com/aldan9610/zrok-rust-sdk#readme) for details.
+            See the [changelog](https://github.com/reavermodels/zrok-rust-sdk/blob/main/CHANGELOG.md)
+            and the [README](https://github.com/reavermodels/zrok-rust-sdk#readme) for details.

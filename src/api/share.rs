@@ -4,7 +4,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::client::ZrokClient;
 use crate::error::Result;
-use crate::model::{AuthUser, BackendMode, Name, NameSelection, PermissionMode, ShareMode};
+use crate::model::{
+    AUTH_SCHEME_BASIC, AUTH_SCHEME_NONE, AUTH_SCHEME_OAUTH, AuthUser, BackendMode, Name,
+    NameSelection, PermissionMode, ShareMode,
+};
 
 /// Request to create a private access to a share (`POST /api/v2/access`).
 #[derive(Debug, Clone, Serialize)]
@@ -49,7 +52,12 @@ pub struct UpdateAccessRequest {
 /// Request to create a share (`POST /api/v2/share`).
 ///
 /// Fields beyond the ones taken by [`ShareRequest::new`] are optional and
-/// left out of the request body unless set.
+/// left out of the request body unless set, with two exceptions that the
+/// controller requires and that [`ShareRequest::new`] therefore always sets:
+/// `authScheme` (the official SDKs always send it; the controller rejects an
+/// unknown or missing scheme with `error parsing auth scheme`) and
+/// `permissionMode` (the official `zrok2` CLI defaults to `closed`, matching
+/// the controller's own default).
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShareRequest {
@@ -68,8 +76,9 @@ pub struct ShareRequest {
     pub backend_mode: BackendMode,
     /// Backend target: a URL for `proxy`, a path for `web`/`drive`, etc.
     pub target: String,
-    /// Authentication scheme, e.g. `basic` or `oauth`.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// Authentication scheme: `none`, `basic` or `oauth`. Always sent; use
+    /// [`ShareRequest::with_basic_auth`] or [`ShareRequest::with_oauth`] to
+    /// switch it away from `none` together with its credentials.
     pub auth_scheme: Option<String>,
     /// Basic-auth users for the share.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -83,8 +92,8 @@ pub struct ShareRequest {
     /// Interval the OAuth check refreshes at, e.g. `1h`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oauth_refresh_interval: Option<String>,
-    /// Access policy of the share.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// Access policy of the share. Always sent; the official `zrok2` CLI
+    /// defaults to `closed` and opts in with `--open`.
     pub permission_mode: Option<PermissionMode>,
     /// Accounts allowed to access the share when the permission mode is closed.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -92,7 +101,11 @@ pub struct ShareRequest {
 }
 
 impl ShareRequest {
-    /// Creates a share request with the mandatory fields.
+    /// Creates a share request with the mandatory fields, mirroring the
+    /// official zrok tooling: `authScheme` defaults to `none` and
+    /// `permissionMode` to `closed` (both are always sent; the controller
+    /// rejects a missing auth scheme and the official CLI keeps closed
+    /// shares unless `--open` is passed).
     #[must_use]
     pub fn new(
         env_zid: impl Into<String>,
@@ -107,14 +120,58 @@ impl ShareRequest {
             private_share_token: None,
             backend_mode,
             target: target.into(),
-            auth_scheme: None,
+            auth_scheme: Some(AUTH_SCHEME_NONE.to_string()),
             basic_auth_users: None,
             oauth_provider: None,
             oauth_email_domains: None,
             oauth_refresh_interval: None,
-            permission_mode: None,
+            permission_mode: Some(PermissionMode::Closed),
             access_grants: None,
         }
+    }
+
+    /// Protects the share with HTTP basic auth, mirroring the official SDKs:
+    /// sets `authScheme` to `basic` and the given users. Each entry is a
+    /// `username:password` pair, as in `zrok2 share public --basic-auth`.
+    pub fn with_basic_auth(mut self, users: impl IntoIterator<Item = AuthUser>) -> Self {
+        self.auth_scheme = Some(AUTH_SCHEME_BASIC.to_string());
+        self.basic_auth_users = Some(users.into_iter().collect());
+        self
+    }
+
+    /// Protects the share with OAuth, mirroring the official SDKs: sets
+    /// `authScheme` to `oauth` and the given provider (e.g. `github` or
+    /// `google`), optional email domain patterns and refresh interval.
+    pub fn with_oauth(
+        mut self,
+        provider: impl Into<String>,
+        email_domains: Option<Vec<String>>,
+        refresh_interval: Option<String>,
+    ) -> Self {
+        self.auth_scheme = Some(AUTH_SCHEME_OAUTH.to_string());
+        self.oauth_provider = Some(provider.into());
+        self.oauth_email_domains = email_domains;
+        self.oauth_refresh_interval = refresh_interval;
+        self
+    }
+
+    /// Opens the share to any account, mirroring `zrok2 share --open`: sets
+    /// `permissionMode` to `open`. Shares are `closed` by default.
+    pub fn with_open_permission(mut self) -> Self {
+        self.permission_mode = Some(PermissionMode::Open);
+        self
+    }
+
+    /// Restricts the share to the given accounts, mirroring
+    /// `zrok2 share --closed --access-grant`: sets `permissionMode` to
+    /// `closed` and the accounts in the access grants.
+    pub fn with_access_grants(
+        mut self,
+        grants: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
+        self.permission_mode = Some(PermissionMode::Closed);
+        self.access_grants = Some(grants.into_iter().map(Into::into).collect());
+        self
     }
 }
 
@@ -377,7 +434,9 @@ mod tests {
                     "envZId": "zid-1234",
                     "shareMode": "public",
                     "backendMode": "proxy",
-                    "target": "http://localhost:8080"
+                    "target": "http://localhost:8080",
+                    "authScheme": "none",
+                    "permissionMode": "closed"
                 }));
             then.status(201)
                 .header("content-type", crate::client::ZROK_MEDIA_TYPE)
@@ -428,20 +487,60 @@ mod tests {
             }));
         });
 
-        let mut request = ShareRequest::new(
+        let request = ShareRequest::new(
             "zid-1234",
             ShareMode::Private,
             BackendMode::Proxy,
             "http://localhost:8080",
-        );
-        request.auth_scheme = Some("basic".to_string());
-        request.basic_auth_users = Some(vec![AuthUser {
+        )
+        .with_basic_auth(vec![AuthUser {
             username: "user".to_string(),
             password: "pass".to_string(),
-        }]);
-        request.permission_mode = Some(PermissionMode::Closed);
-        request.access_grants = Some(vec!["dev@example.com".to_string()]);
+        }])
+        .with_access_grants(vec!["dev@example.com"]);
+        test_client(&server)
+            .share()
+            .share(&request)
+            .await
+            .expect("share response");
+        mock.assert();
+    }
 
+    #[tokio::test]
+    async fn share_with_oauth_sets_scheme_and_provider() {
+        let server = MockServer::start();
+        let mock = server.mock(|when, then| {
+            when.method(POST)
+                .path("/api/v2/share")
+                .json_body(serde_json::json!({
+                    "envZId": "zid-1234",
+                    "shareMode": "public",
+                    "backendMode": "proxy",
+                    "target": "http://localhost:8080",
+                    "authScheme": "oauth",
+                    "oauthProvider": "github",
+                    "oauthEmailDomains": ["example.com"],
+                    "oauthRefreshInterval": "24h",
+                    "permissionMode": "open"
+                }));
+            then.status(201).json_body(serde_json::json!({
+                "frontendProxyEndpoints": ["https://share.example.com"],
+                "shareToken": "shr-oauth"
+            }));
+        });
+
+        let request = ShareRequest::new(
+            "zid-1234",
+            ShareMode::Public,
+            BackendMode::Proxy,
+            "http://localhost:8080",
+        )
+        .with_oauth(
+            "github",
+            Some(vec!["example.com".to_string()]),
+            Some("24h".to_string()),
+        )
+        .with_open_permission();
         test_client(&server)
             .share()
             .share(&request)
